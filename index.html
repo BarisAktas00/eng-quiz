@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Vocabulary Learning System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL - CONTROL PANEL */
+        .left-panel {
+            width: 50%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 40px;
+            color: white;
+            position: relative;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            opacity: 0.8;
+            margin-bottom: 50px;
+            font-weight: 400;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #1e3c72;
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #fff;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+
+        input::placeholder {
+            color: #7a8fa3;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add {
+            background: #ffffff;
+            color: #1e3c72;
+            border: 2px solid #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .btn-add:hover {
+            background: transparent;
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #ffffff;
+        }
+
+        .btn-quiz {
+            background: #059669;
+            color: white;
+            border: 2px solid #059669;
+            margin-bottom: 10px;
+        }
+
+        .btn-quiz:hover {
+            background: #047857;
+            border-color: #047857;
+        }
+
+        .btn-perfect {
+            background: #d97706;
+            color: white;
+            border: 2px solid #d97706;
+        }
+
+        .btn-perfect:hover {
+            background: #b45309;
+            border-color: #b45309;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            border: 2px solid #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .loading-indicator {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .loading-indicator.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* RIGHT PANEL - VOCABULARY LIST */
+        .right-panel {
+            width: 50%;
+            background: white;
+            padding: 40px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        .panel-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .panel-header h2 {
+            font-size: 1.8em;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .word-count {
+            font-size: 0.95em;
+            color: #64748b;
+        }
+
+        .word-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .word-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .word-card:hover {
+            border-color: #1e3c72;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .word-card:hover .word-actions {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .word-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .word-actions .action-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn.edit {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .action-btn.edit:hover {
+            background: #15294d;
+        }
+
+        .action-btn.delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #b91c1c;
+        }
+
+        .word-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .word-number {
+            background: #1e3c72;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .word-english {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .word-phonetic {
+            font-size: 0.95em;
+            color: #64748b;
+            font-style: italic;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        .word-translation {
+            font-size: 1.3em;
+            color: #1e3c72;
+            margin-bottom: 14px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid #1e3c72;
+            display: inline-block;
+        }
+
+        .word-example {
+            background: white;
+            padding: 12px 16px;
+            border-left: 3px solid #1e3c72;
+            font-style: italic;
+            color: #64748b;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* QUIZ VIEW */
+        .quiz-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            z-index: 1000;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .quiz-container.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .question-counter {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .question-card {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-word {
+            font-size: 3em;
+            font-weight: 800;
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .question-prompt {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.1em;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #1e293b;
+        }
+
+        .option-btn:hover:not(.correct):not(.wrong) {
+            border-color: #1e3c72;
+            background: #f8fafc;
+            transform: scale(1.02);
+        }
+
+        .option-btn.correct {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .next-button {
+            display: none;
+            background: white;
+            color: #1e3c72;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .next-button.show {
+            display: inline-block;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* RESULTS VIEW */
+        .results-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            z-index: 1000;
+            padding: 40px;
+        }
+
+        .results-container.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .results-card {
+            background: white;
+            padding: 60px;
+            border-radius: 24px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .results-title {
+            font-size: 2.5em;
+            color: #1e3c72;
+            margin-bottom: 30px;
+            font-weight: 800;
+        }
+
+        .score-display {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .score-item {
+            padding: 20px 30px;
+            border-radius: 12px;
+            min-width: 140px;
+        }
+
+        .score-item.correct {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .score-item.wrong {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            font-size: 2.5em;
+            font-weight: 800;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* EDIT MODAL */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 560px;
+            width: 95%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header div {
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .modal-body {
+            padding: 18px 20px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .modal-body label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .modal-body input, .modal-body textarea {
+            margin-top: 6px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .modal-body textarea {
+            resize: vertical;
+        }
+
+        .modal-loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #1e3c72;
+            font-size: 0.9em;
+        }
+
+        .modal-loading.active {
+            display: block;
+        }
+
+        .modal-loading .spinner {
+            border-color: rgba(30, 60, 114, 0.3);
+            border-top-color: #1e3c72;
+            width: 24px;
+            height: 24px;
+            margin: 0 auto 8px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Hide original buttons in word card */
+        .word-card .btn {
+            /* Removed to show edit/delete buttons */
+            /* display: none; */
+        }
+    </style>
+</head>
+<body>
+    <div id="mainView" class="app-container">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="logo">English Vocabulary System</div>
+            <div class="subtitle">AI-Powered Learning Platform</div>
+
+            <div class="control-section">
+                <div class="section-title">
+                    <span>📝</span>
+                    <span>Add New Word</span>
+                </div>
+                <div class="input-group">
+                    <label for="englishWord">English Word</label>
+                    <input type="text" id="englishWord" placeholder="Type an English word..." autocomplete="off">
+                </div>
+                <button class="btn btn-add" onclick="addWord()">
+                    Add to Vocabulary
+                </button>
+                <div class="loading-indicator" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <div>Generating translation and example...</div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="section-title">
+                    <span>🎯</span>
+                    <span>Practice Modes</span>
+                </div>
+                <button class="btn btn-quiz" onclick="startQuiz()">
+                    Start Flash Card Quiz
+                </button>
+                <button class="btn btn-perfect" onclick="startPerfectQuiz()">
+                    Perfect Mode
+                </button>
+                <button class="btn btn-secondary" style="margin-top: 10px; background: #7c3aed; border-color: #7c3aed;" onclick="startChallengingQuiz()">
+                    🔥 Challenging Quiz (All Sets)
+                </button>
+            </div>
+
+            <div class="control-section">
+                <div class="section-title">
+                    <span>📁</span>
+                    <span>My Vocabulary Sets</span>
+                </div>
+                <div id="setControls"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <div class="panel-header">
+                <h2>Vocabulary Collection</h2>
+                <div class="word-count">
+                    <span id="wordCount">0</span> words added
+                </div>
+            </div>
+            <div class="word-list-container" id="wordList">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <p>No words yet. Start adding vocabulary!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="quizView" class="quiz-container">
+        <!-- Quiz Top Bar with Timer and Exit Buttons -->
+        <div class="quiz-top-bar" style="position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="quiz-exit-buttons" style="display: flex; gap: 10px;">
+                <button class="btn btn-secondary" style="padding: 10px 20px; width: auto; margin: 0; background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4);" onclick="backToMain()">
+                    ← Ana Menü
+                </button>
+                <button class="btn btn-secondary" style="padding: 10px 20px; width: auto; margin: 0; background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4);" onclick="restartCurrentQuiz()">
+                    🔄 Baştan Başla
+                </button>
+            </div>
+            <div class="quiz-timer" id="quizTimer" style="background: rgba(255,255,255,0.2); padding: 12px 24px; border-radius: 12px; font-size: 1.3em; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px;">
+                <span>⏱️</span>
+                <span id="timerDisplay">00:00</span>
+            </div>
+        </div>
+
+        <div class="quiz-header">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div class="question-counter" id="questionCounter"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-word" id="questionWord"></div>
+            <div class="question-prompt">Select the correct translation</div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <button class="next-button" id="nextBtn" onclick="nextQuestion()">
+            Continue →
+        </button>
+    </div>
+
+    <!-- RESULTS VIEW -->
+    <div id="resultsView" class="results-container">
+        <div class="results-card">
+            <div class="results-title">🎉 Quiz Complete!</div>
+            <div class="results-time" id="resultsTime" style="text-align: center; margin-bottom: 20px; font-size: 1.2em; color: #64748b;">
+                ⏱️ Tamamlama Süresi: <span id="finalTime" style="font-weight: 700; color: #1e3c72;">00:00</span>
+            </div>
+            <div class="score-display">
+                <div class="score-item correct">
+                    <div class="score-label">Correct</div>
+                    <div class="score-value" id="correctCount">0</div>
+                </div>
+                <div class="score-item wrong">
+                    <div class="score-label">Wrong</div>
+                    <div class="score-value" id="wrongCount">0</div>
+                </div>
+            </div>
+            <div class="results-actions">
+                <button class="btn btn-add" onclick="backToMain()">Back to Home</button>
+                <button class="btn btn-quiz" onclick="restartQuiz()">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="custom-modal" style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1100; align-items: center; justify-content: center;">
+        <div class="modal-card" style="background: #fff; border-radius: 12px; max-width: 560px; width: 95%; box-shadow: 0 20px 60px rgba(0,0,0,0.35);">
+            <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display:flex; justify-content: space-between; align-items:center;">
+                <div style="font-weight:700; color:#1e3c72;">Kelimeyi Düzenle</div>
+                <button onclick="closeEditModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">×</button>
+            </div>
+            <div class="modal-body" style="padding: 18px 20px; display: grid; gap: 12px;">
+                <label style="font-weight:600; color:#334155;">İngilizce Kelime
+                    <input id="editEnglish" type="text" style="margin-top:6px; width:100%; padding:12px; border:1px solid #e2e8f0; border-radius:8px;" />
+                </label>
+                <label style="font-weight:600; color:#334155;">Türkçe Çeviri
+                    <input id="editTurkish" type="text" style="margin-top:6px; width:100%; padding:12px; border:1px solid #e2e8f0; border-radius:8px;" />
+                </label>
+                <label style="font-weight:600; color:#334155;">Örnek Cümle
+                    <textarea id="editExample" rows="3" style="margin-top:6px; width:100%; padding:12px; border:1px solid #e2e8f0; border-radius:8px; resize:vertical;"></textarea>
+                </label>
+                <div id="editLoading" class="modal-loading">
+                    <div class="spinner"></div>
+                    <div>Yeni çeviri alınıyor...</div>
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 16px 20px; border-top: 1px solid #e5e7eb; display:flex; gap:10px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeEditModal()" style="width:auto; color:#64748b; border-color:#e2e8f0;">İptal</button>
+                <button class="btn btn-quiz" onclick="saveEditModal()" style="width:auto;">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - OpenAI API Key (optional)
+        const OPENAI_API_KEY = ''; // Buraya OpenAI API key ekleyebilirsiniz (opsiyonel)
+        const USE_OPENAI = false; // true yaparsanız OpenAI kullanılır
+
+        // New: Wordnik API (optional, free signup) for richer example sentences
+        const WORDNIK_API_KEY = 'qjohngxijwusu03c155pu88aji3e9du05uc0bpdf5ir8ovpax'; // https://developer.wordnik.com/ üzerinden ücretsiz API key alabilirsiniz
+        const USE_WORDNIK = true; // true ise ve KEY varsa öncelikle Wordnik örnekleri kullanılır
+
+        // Enhanced dictionary with translations and example sentences
+        const dictionary = {
+            "hello": { tr: "merhaba", ex: "Hello, how are you today?" },
+            "beautiful": { tr: "güzel", ex: "She has a beautiful smile." },
+            "happy": { tr: "mutlu", ex: "I am very happy to see you." },
+            "friend": { tr: "arkadaş", ex: "He is my best friend." },
+            "love": { tr: "aşk, sevmek", ex: "I love spending time with my family." },
+            "book": { tr: "kitap", ex: "I am reading an interesting book." },
+            "school": { tr: "okul", ex: "She goes to school every day." },
+            "computer": { tr: "bilgisayar", ex: "I use my computer for work." },
+            "water": { tr: "su", ex: "Please give me a glass of water." },
+            "food": { tr: "yemek", ex: "The food at this restaurant is delicious." },
+            "house": { tr: "ev", ex: "They bought a new house last year." },
+            "car": { tr: "araba", ex: "His car is very fast." },
+            "phone": { tr: "telefon", ex: "My phone battery is running low." },
+            "music": { tr: "müzik", ex: "I enjoy listening to music while studying." },
+            "dog": { tr: "köpek", ex: "Their dog is very friendly." },
+            "cat": { tr: "kedi", ex: "The cat is sleeping on the sofa." },
+            "tree": { tr: "ağaç", ex: "There is a big tree in our garden." },
+            "sun": { tr: "güneş", ex: "The sun is shining brightly today." },
+            "moon": { tr: "ay", ex: "The moon looks beautiful tonight." },
+            "star": { tr: "yıldız", ex: "You can see many stars in the sky." },
+            "good": { tr: "iyi", ex: "That's a good idea!" },
+            "bad": { tr: "kötü", ex: "It was a bad experience." },
+            "big": { tr: "büyük", ex: "New York is a big city." },
+            "small": { tr: "küçük", ex: "She lives in a small apartment." },
+            "new": { tr: "yeni", ex: "I bought a new laptop." },
+            "old": { tr: "eski", ex: "This is a very old building." },
+            "hot": { tr: "sıcak", ex: "The weather is very hot today." },
+            "cold": { tr: "soğuk", ex: "I prefer cold drinks in summer." },
+            "fast": { tr: "hızlı", ex: "He is a fast runner." },
+            "slow": { tr: "yavaş", ex: "Please speak more slowly." },
+            "work": { tr: "iş, çalışmak", ex: "I have a lot of work to do." },
+            "play": { tr: "oynamak", ex: "Children love to play in the park." },
+            "eat": { tr: "yemek", ex: "Let's eat dinner together." },
+            "drink": { tr: "içmek", ex: "I drink coffee every morning." },
+            "sleep": { tr: "uyumak", ex: "I need to sleep early tonight." },
+            "walk": { tr: "yürümek", ex: "I walk to work every day." },
+            "run": { tr: "koşmak", ex: "She runs in the park every morning." },
+            "read": { tr: "okumak", ex: "I read the newspaper daily." },
+            "write": { tr: "yazmak", ex: "He writes poetry in his free time." },
+            "speak": { tr: "konuşmak", ex: "Can you speak more clearly?" },
+            "listen": { tr: "dinlemek", ex: "Please listen carefully." },
+            "watch": { tr: "izlemek", ex: "We watch movies on weekends." },
+            "learn": { tr: "öğrenmek", ex: "I want to learn a new language." },
+            "teach": { tr: "öğretmek", ex: "She teaches English at a university." },
+            "study": { tr: "çalışmak, ders çalışmak", ex: "He studies math every evening." },
+            "know": { tr: "bilmek", ex: "I know the answer to this question." },
+            "think": { tr: "düşünmek", ex: "I think this is the right choice." },
+            "understand": { tr: "anlamak", ex: "Do you understand what I mean?" },
+            "believe": { tr: "inanmak", ex: "I believe in you." },
+            "help": { tr: "yardım, yardım etmek", ex: "Can you help me with this?" },
+            "time": { tr: "zaman", ex: "What time is it?" },
+            "day": { tr: "gün", ex: "Have a nice day!" },
+            "night": { tr: "gece", ex: "Good night, sleep well." },
+            "morning": { tr: "sabah", ex: "I exercise every morning." },
+            "evening": { tr: "akşam", ex: "Let's meet this evening." },
+            "week": { tr: "hafta", ex: "I'll see you next week." },
+            "month": { tr: "ay", ex: "The meeting is next month." },
+            "year": { tr: "yıl", ex: "This year has been amazing." },
+            "today": { tr: "bugün", ex: "Today is a special day." },
+            "tomorrow": { tr: "yarın", ex: "See you tomorrow!" },
+            "yesterday": { tr: "dün", ex: "I saw him yesterday." },
+            "family": { tr: "aile", ex: "My family is very important to me." },
+            "mother": { tr: "anne", ex: "My mother is a teacher." },
+            "father": { tr: "baba", ex: "His father works in a bank." },
+            "brother": { tr: "erkek kardeş", ex: "I have one younger brother." },
+            "sister": { tr: "kız kardeş", ex: "My sister lives in London." },
+            "child": { tr: "çocuk", ex: "They have one child." },
+            "baby": { tr: "bebek", ex: "The baby is sleeping." },
+            "man": { tr: "adam, erkek", ex: "That man is my teacher." },
+            "woman": { tr: "kadın", ex: "She is a strong woman." },
+            "people": { tr: "insanlar", ex: "Many people attended the event." },
+            "person": { tr: "kişi", ex: "He is a kind person." },
+            "boy": { tr: "erkek çocuk", ex: "The boy is playing football." },
+            "girl": { tr: "kız çocuk", ex: "The little girl is singing." },
+            "money": { tr: "para", ex: "I don't have much money." },
+            "problem": { tr: "problem", ex: "We need to solve this problem." },
+            "question": { tr: "soru", ex: "Can I ask you a question?" },
+            "answer": { tr: "cevap", ex: "I don't know the answer." },
+            "idea": { tr: "fikir", ex: "That's a brilliant idea!" },
+            "way": { tr: "yol", ex: "This is the way to the station." },
+            "place": { tr: "yer", ex: "This is a beautiful place." },
+            "world": { tr: "dünya", ex: "People from all over the world visit here." },
+            "country": { tr: "ülke", ex: "Which country are you from?" },
+            "city": { tr: "şehir", ex: "Paris is a beautiful city." },
+            "street": { tr: "sokak", ex: "They live on Main Street." },
+            "room": { tr: "oda", ex: "This room is very spacious." },
+            "door": { tr: "kapı", ex: "Please close the door." },
+            "window": { tr: "pencere", ex: "Open the window, please." },
+            "table": { tr: "masa", ex: "Put the book on the table." },
+            "chair": { tr: "sandalye", ex: "Please take a chair and sit down." },
+            "bed": { tr: "yatak", ex: "I need to make my bed." },
+            "word": { tr: "kelime", ex: "I learned a new word today." },
+            "name": { tr: "isim", ex: "What's your name?" },
+            "number": { tr: "numara, sayı", ex: "What's your phone number?" },
+            "color": { tr: "renk", ex: "Red is my favorite color." },
+            "white": { tr: "beyaz", ex: "She wore a white dress." },
+            "black": { tr: "siyah", ex: "He drives a black car." },
+            "red": { tr: "kırmızı", ex: "I bought red roses." },
+            "blue": { tr: "mavi", ex: "The sky is blue today." },
+            "green": { tr: "yeşil", ex: "I love green vegetables." },
+            "yellow": { tr: "sarı", ex: "The sun is yellow." },
+            "important": { tr: "önemli", ex: "This is a very important meeting." },
+            "different": { tr: "farklı", ex: "Everyone has different opinions." },
+            "same": { tr: "aynı", ex: "We have the same interests." },
+            "great": { tr: "harika, büyük", ex: "You did a great job!" },
+            "nice": { tr: "güzel, hoş", ex: "Have a nice weekend!" },
+            "easy": { tr: "kolay", ex: "This exercise is very easy." },
+            "difficult": { tr: "zor", ex: "Learning a new language can be difficult." },
+            "hard": { tr: "zor, sert", ex: "He works very hard." },
+            "right": { tr: "doğru, sağ", ex: "You are absolutely right." },
+            "wrong": { tr: "yanlış", ex: "I think your answer is wrong." },
+            "ready": { tr: "hazır", ex: "Are you ready to go?" },
+            "sorry": { tr: "üzgün, özür dilerim", ex: "I'm sorry for being late." },
+            "thank": { tr: "teşekkür etmek", ex: "Thank you for your help." },
+            "please": { tr: "lütfen", ex: "Please come in." },
+            "welcome": { tr: "hoş geldin", ex: "You're always welcome here." },
+            "yes": { tr: "evet", ex: "Yes, I agree with you." },
+            "no": { tr: "hayır", ex: "No, I don't think so." },
+            "maybe": { tr: "belki", ex: "Maybe we can meet tomorrow." },
+            "always": { tr: "her zaman", ex: "She always arrives on time." },
+            "never": { tr: "asla", ex: "I never eat fast food." },
+            "sometimes": { tr: "bazen", ex: "Sometimes I go to the gym." },
+            "often": { tr: "sık sık", ex: "I often visit my grandparents." },
+            "usually": { tr: "genellikle", ex: "I usually wake up at 7 AM." },
+            "subtle": { tr: "ince, belirsiz", ex: "There was a subtle change in her voice." },
+            "magnificent": { tr: "muhteşem", ex: "The view from the mountain was magnificent." }
+        };
+
+        let words = [];
+        let currentQuiz = [];
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let isPerfectMode = false;
+        let wrongWords = [];
+        let isChallengingMode = false;
+        let challengingQuizWords = [];
+
+        // Timer variables
+        let quizStartTime = null;
+        let quizTimerInterval = null;
+        let quizElapsedSeconds = 0;
+
+        // Timer functions
+        function startQuizTimer() {
+            quizStartTime = Date.now();
+            quizElapsedSeconds = 0;
+            updateTimerDisplay();
+
+            // Clear any existing interval
+            if (quizTimerInterval) {
+                clearInterval(quizTimerInterval);
+            }
+
+            quizTimerInterval = setInterval(() => {
+                quizElapsedSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopQuizTimer() {
+            if (quizTimerInterval) {
+                clearInterval(quizTimerInterval);
+                quizTimerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(quizElapsedSeconds / 60);
+            const seconds = quizElapsedSeconds % 60;
+            const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            const timerElement = document.getElementById('timerDisplay');
+            if (timerElement) {
+                timerElement.textContent = display;
+            }
+        }
+
+        function getFormattedTime() {
+            const minutes = Math.floor(quizElapsedSeconds / 60);
+            const seconds = quizElapsedSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function restartCurrentQuiz() {
+            stopQuizTimer();
+            if (isChallengingMode) {
+                startChallengingQuiz();
+            } else {
+                if (isPerfectMode) {
+                    wrongWords = [...words];
+                }
+                initializeQuiz();
+            }
+        }
+
+        // Persistence: manage sets in localStorage
+        const STORAGE_KEY = 'vocab_sets_v1';
+        const CURRENT_SET_KEY = 'vocab_current_set_id_v1';
+        let sets = []; // [{id, name, words, createdAt}]
+        let currentSetId = null;
+
+        function loadSets() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                sets = raw ? JSON.parse(raw) : [];
+                const cur = localStorage.getItem(CURRENT_SET_KEY);
+                currentSetId = cur || null;
+                if (currentSetId) {
+                    const s = sets.find(x => x.id === currentSetId);
+                    if (s) {
+                        words = s.words || [];
+                    }
+                }
+                renderSetControls();
+                displayWords();
+            } catch (e) {
+                sets = [];
+                currentSetId = null;
+            }
+        }
+
+        function saveSets() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sets));
+        }
+
+        function setCurrentSet(id) {
+            currentSetId = id;
+            localStorage.setItem(CURRENT_SET_KEY, id || '');
+        }
+
+        function autoPersistCurrentSet() {
+            if (!currentSetId) return;
+            const idx = sets.findIndex(x => x.id === currentSetId);
+            if (idx !== -1) {
+                sets[idx].words = words;
+                saveSets();
+                renderSetControls();
+            }
+        }
+
+        function createNewSet() {
+            const name = prompt('Yeni set adı:');
+            if (!name) return;
+            const id = 'set_' + Date.now();
+            const newSet = { id, name, words: [], createdAt: new Date().toISOString() };
+            sets.unshift(newSet);
+            saveSets();
+            setCurrentSet(id);
+            words = [];
+            displayWords();
+            renderSetControls();
+        }
+
+        function saveCurrentAsSet() {
+            if (!currentSetId) {
+                // If no current set, create one
+                createNewSet();
+                return;
+            }
+            autoPersistCurrentSet();
+            alert('Set kaydedildi.');
+        }
+
+        function saveAsNewNamedSetFromCurrent() {
+            if (!words || words.length === 0) {
+                alert('Önce birkaç kelime ekleyin.');
+                return;
+            }
+            const name = prompt('Yeni set adı:');
+            if (!name) return;
+            const id = 'set_' + Date.now();
+            const newSet = { id, name, words: [...words], createdAt: new Date().toISOString() };
+            sets.unshift(newSet);
+            saveSets();
+            setCurrentSet(id);
+            // Clear current working collection
+            words = [];
+            displayWords();
+            renderSetControls();
+            alert(`Set oluşturuldu ve kaydedildi: ${name}`);
+        }
+
+        function switchSet(id) {
+            const s = sets.find(x => x.id === id);
+            if (!s) return;
+            setCurrentSet(id);
+            words = s.words || [];
+            displayWords();
+            renderSetControls();
+        }
+
+        function deleteSet(id) {
+            const s = sets.find(x => x.id === id);
+            if (!s) return;
+            const ok = confirm(`Seti sil: ${s.name}?`);
+            if (!ok) return;
+            sets = sets.filter(x => x.id !== id);
+            saveSets();
+            if (currentSetId === id) {
+                setCurrentSet(null);
+                words = [];
+            }
+            renderSetControls();
+            displayWords();
+        }
+
+        // Export all data to JSON file (download)
+        function exportDataToFile() {
+            const exportData = {
+                version: '1.0',
+                exportDate: new Date().toISOString(),
+                sets: sets,
+                currentSetId: currentSetId
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `vocabulary_backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('Veriler başarıyla dışa aktarıldı!');
+        }
+
+        // Import data from JSON file
+        function importDataFromFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                try {
+                    const text = await file.text();
+                    const importData = JSON.parse(text);
+
+                    // Validate data structure
+                    if (!importData.sets || !Array.isArray(importData.sets)) {
+                        throw new Error('Geçersiz dosya formatı');
+                    }
+
+                    const confirmMsg = `${importData.sets.length} set ve toplam ${importData.sets.reduce((acc, s) => acc + (s.words?.length || 0), 0)} kelime bulundu.\n\nMevcut verilerin üzerine yazılsın mı?`;
+
+                    if (confirm(confirmMsg)) {
+                        sets = importData.sets;
+                        currentSetId = importData.currentSetId || null;
+
+                        // Load the current set's words
+                        if (currentSetId) {
+                            const s = sets.find(x => x.id === currentSetId);
+                            if (s) words = s.words || [];
+                        } else {
+                            words = [];
+                        }
+
+                        saveSets();
+                        localStorage.setItem(CURRENT_SET_KEY, currentSetId || '');
+                        renderSetControls();
+                        displayWords();
+
+                        alert('Veriler başarıyla içe aktarıldı!');
+                    }
+                } catch (error) {
+                    console.error('Import error:', error);
+                    alert('Dosya okunamadı veya geçersiz format: ' + error.message);
+                }
+            };
+
+            input.click();
+        }
+
+        // UI: render set controls in left panel
+        function renderSetControls() {
+            // Target the dedicated sets container in the third control-section
+            const controlsContainer = document.getElementById('setControls');
+            if (!controlsContainer) return;
+
+            let currentSetName = 'Aktif set yok';
+            const s = sets.find(x => x.id === currentSetId);
+            if (s) currentSetName = `Aktif Set: ${s.name}`;
+
+            const controlsHtml = `
+                <div style="margin-top: 16px; display: grid; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="createNewSet()">Create New Set</button>
+                    <button class="btn btn-secondary" onclick="saveCurrentAsSet()">Save Current Set</button>
+                    <button class="btn btn-add" onclick="saveAsNewNamedSetFromCurrent()">Add To Vocabulary Sets</button>
+                    <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 14px; margin-top: 8px;">
+                        <div style="margin-bottom: 10px; opacity: 0.9; font-size: 0.9em;">${currentSetName}</div>
+                        <select id="setSelect" style="width: 100%; padding: 10px; border-radius: 6px; border: none; font-size: 14px;">
+                            ${sets.map(st => `<option value="${st.id}" ${st.id===currentSetId?'selected':''}>${st.name} (${st.words.length})</option>`).join('')}
+                        </select>
+                        <div style="display:flex; gap:8px; margin-top:10px;">
+                            <button class="btn btn-quiz" style="flex:1; margin:0; padding:10px;" onclick="(function(){const sel=document.getElementById('setSelect'); switchSet(sel.value); })()">Load Set</button>
+                            <button class="btn btn-danger" style="flex:1; margin:0; padding:10px;" onclick="(function(){const sel=document.getElementById('setSelect'); deleteSet(sel.value); })()">Delete</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top: 1px solid rgba(255,255,255,0.15);">
+                        <button class="btn btn-secondary" style="flex:1; margin:0; padding:10px; font-size:12px;" onclick="exportDataToFile()">📥 Dışa Aktar</button>
+                        <button class="btn btn-secondary" style="flex:1; margin:0; padding:10px; font-size:12px;" onclick="importDataFromFile()">📤 İçe Aktar</button>
+                    </div>
+                </div>
+            `;
+
+            controlsContainer.innerHTML = controlsHtml;
+        }
+
+        // OpenAI GPT ile çeviri ve örnek cümle
+        async function getTranslationFromOpenAI(word) {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OPENAI_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: 'gpt-3.5-turbo',
+                    messages: [{
+                        role: 'user',
+                        content: `Translate "${word}" to Turkish and provide one example sentence in English. Format: {"translation": "turkish", "example": "sentence"}`
+                    }],
+                    temperature: 0.7
+                })
+            });
+            const data = await response.json();
+            const result = JSON.parse(data.choices[0].message.content);
+            return result;
+        }
+
+        // New: Wordnik API'den örnek cümle al (daha zengin ve doğal örnekler)
+        async function getExampleFromWordnik(word) {
+            try {
+                if (!USE_WORDNIK || !WORDNIK_API_KEY) return null;
+                const url = `https://api.wordnik.com/v4/word.json/${encodeURIComponent(word)}/examples?api_key=${WORDNIK_API_KEY}`;
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && Array.isArray(data.examples) && data.examples.length > 0) {
+                    // İlk uygun örneği seç (çok uzun olmayan)
+                    const picked = data.examples.find(e => e.text && e.text.length <= 200) || data.examples[0];
+                    return picked.text;
+                }
+                return null;
+            } catch (e) {
+                console.warn('Wordnik example fetch failed:', e);
+                return null;
+            }
+        }
+
+        // Free Dictionary API'den örnek cümle al
+        async function getExampleFromDictionary(word) {
+            try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+                if (!response.ok) throw new Error('Not found');
+
+                const data = await response.json();
+
+                // İlk anlamdan örnek cümle bul
+                for (const entry of data) {
+                    if (entry.meanings && entry.meanings.length > 0) {
+                        for (const meaning of entry.meanings) {
+                            if (meaning.definitions && meaning.definitions.length > 0) {
+                                for (const def of meaning.definitions) {
+                                    if (def.example) {
+                                        return def.example;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Örnek bulunamazsa null döndür
+                return null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        // MyMemory API ile çeviri (ücretsiz)
+        async function getTranslationFromMyMemory(word) {
+            try {
+                const response = await fetch(
+                    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|tr`
+                );
+                const data = await response.json();
+                return data.responseData.translatedText;
+            } catch (error) {
+                console.error('Translation error:', error);
+                return null;
+            }
+        }
+
+        // Free Dictionary API'den fonetik (okunuş) bilgisi al
+        async function getPhoneticFromDictionary(word) {
+            try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+                if (!response.ok) return null;
+                const data = await response.json();
+
+                if (data && data[0]) {
+                    // Önce phonetic alanını kontrol et
+                    if (data[0].phonetic) {
+                        return data[0].phonetic;
+                    }
+                    // Yoksa phonetics dizisinden bul
+                    if (data[0].phonetics && data[0].phonetics.length > 0) {
+                        for (const p of data[0].phonetics) {
+                            if (p.text) {
+                                return p.text;
+                            }
+                        }
+                    }
+                }
+                return null;
+            } catch (error) {
+                console.warn('Phonetic fetch failed:', error);
+                return null;
+            }
+        }
+
+        // Örnek cümle şablonları (fallback olarak)
+        function generateExampleSentence(word) {
+            const templates = [
+                `The word "${word}" is commonly used in everyday English.`,
+                `Understanding "${word}" is essential for English learners.`,
+                `Can you use "${word}" in a sentence?`,
+                `The meaning of "${word}" can vary depending on context.`,
+                `I learned the word "${word}" today.`,
+                `"${word}" is an important vocabulary word.`,
+                `She explained what "${word}" means.`,
+                `The definition of "${word}" is quite interesting.`
+            ];
+            return templates[Math.floor(Math.random() * templates.length)];
+        }
+
+        async function addWord() {
+            const input = document.getElementById('englishWord');
+            const english = input.value.trim().toLowerCase();
+
+            if (!english) {
+                alert('Please enter an English word!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingIndicator').classList.add('active');
+            input.disabled = true;
+
+            let translation, example, phonetic;
+
+            try {
+                // Önce dictionary'de kontrol et
+                if (dictionary[english]) {
+                    translation = dictionary[english].tr;
+                    example = dictionary[english].ex;
+                    // Fonetik için yine API'yi çağır
+                    phonetic = await getPhoneticFromDictionary(english);
+                } else {
+                    // API kullan: çeviri, örnek ve fonetik bilgisini paralel al
+                    const [translationResult, wordnikExample, phoneticResult] = await Promise.all([
+                        getTranslationFromMyMemory(english),
+                        getExampleFromWordnik(english),
+                        getPhoneticFromDictionary(english)
+                    ]);
+
+                    translation = translationResult || english;
+                    phonetic = phoneticResult;
+
+                    if (wordnikExample) {
+                        example = wordnikExample;
+                    } else {
+                        const dictExample = await getExampleFromDictionary(english);
+                        example = dictExample || generateExampleSentence(english);
+                    }
+                }
+            } catch (error) {
+                console.error('Translation/example error:', error);
+                alert('Services are temporarily unavailable. Please try again.');
+                document.getElementById('loadingIndicator').classList.remove('active');
+                input.disabled = false;
+                return;
+            }
+
+            const word = {
+                english: english,
+                turkish: translation,
+                example: example,
+                phonetic: phonetic || ''
+            };
+
+            // Add newest word to the top
+            words.unshift(word);
+            displayWords();
+            autoPersistCurrentSet();
+
+            // Hide loading
+            document.getElementById('loadingIndicator').classList.remove('active');
+            input.disabled = false;
+            input.value = '';
+            input.focus();
+        }
+
+        // Allow Enter key to add word
+        document.getElementById('englishWord').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addWord();
+            }
+        });
+
+        // Per-word actions: edit and delete
+        let editingIndex = null;
+        let originalEnglish = '';
+
+        function openEditModal(index) {
+            editingIndex = index;
+            const w = words[index];
+            originalEnglish = w.english;
+            document.getElementById('editEnglish').value = w.english;
+            document.getElementById('editTurkish').value = w.turkish;
+            document.getElementById('editExample').value = w.example;
+            document.getElementById('editLoading').classList.remove('active');
+            const modal = document.getElementById('editModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.style.display = 'none';
+            editingIndex = null;
+            originalEnglish = '';
+        }
+
+        async function saveEditModal() {
+            if (editingIndex === null) return;
+
+            const newEnglish = document.getElementById('editEnglish').value.trim().toLowerCase();
+            let newTurkish = document.getElementById('editTurkish').value.trim();
+            let newExample = document.getElementById('editExample').value.trim();
+            let newPhonetic = words[editingIndex].phonetic || '';
+
+            if (!newEnglish) {
+                alert('Lütfen İngilizce kelime girin.');
+                return;
+            }
+
+            // İngilizce kelime değiştiyse, yeni çeviri, örnek ve fonetik al
+            if (newEnglish !== originalEnglish) {
+                document.getElementById('editLoading').classList.add('active');
+
+                try {
+                    // Önce dictionary'de kontrol et
+                    if (dictionary[newEnglish]) {
+                        newTurkish = dictionary[newEnglish].tr;
+                        newExample = dictionary[newEnglish].ex;
+                        newPhonetic = await getPhoneticFromDictionary(newEnglish) || '';
+                    } else {
+                        // API kullan: çeviri, örnek ve fonetik paralel al
+                        const [translationResult, wordnikExample, phoneticResult] = await Promise.all([
+                            getTranslationFromMyMemory(newEnglish),
+                            getExampleFromWordnik(newEnglish),
+                            getPhoneticFromDictionary(newEnglish)
+                        ]);
+
+                        newTurkish = translationResult || newEnglish;
+                        newPhonetic = phoneticResult || '';
+
+                        if (wordnikExample) {
+                            newExample = wordnikExample;
+                        } else {
+                            const dictExample = await getExampleFromDictionary(newEnglish);
+                            newExample = dictExample || generateExampleSentence(newEnglish);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Çeviri hatası:', error);
+                    alert('Çeviri alınamadı. Lütfen tekrar deneyin.');
+                    document.getElementById('editLoading').classList.remove('active');
+                    return;
+                }
+
+                document.getElementById('editLoading').classList.remove('active');
+            }
+
+            if (!newTurkish || !newExample) {
+                alert('Lütfen tüm alanları doldurun.');
+                return;
+            }
+
+            words[editingIndex] = { english: newEnglish, turkish: newTurkish, example: newExample, phonetic: newPhonetic };
+            displayWords();
+            autoPersistCurrentSet();
+            closeEditModal();
+        }
+
+        function editWord(index) {
+            openEditModal(index);
+        }
+
+        function deleteWord(index) {
+            const w = words[index];
+            const ok = confirm(`Kelimeyi sil: ${w.english}?`);
+            if (!ok) return;
+            words.splice(index, 1);
+            displayWords();
+            autoPersistCurrentSet();
+        }
+
+        function displayWords() {
+            const wordList = document.getElementById('wordList');
+            const wordCount = document.getElementById('wordCount');
+
+            wordCount.textContent = words.length;
+
+            if (words.length === 0) {
+                wordList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <p>No words yet. Start adding vocabulary!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            wordList.innerHTML = words.map((word, index) => `
+                <div class="word-card">
+                    <div class="word-actions">
+                        <button class="action-btn edit" onclick="editWord(${index})">✏️ Düzenle</button>
+                        <button class="action-btn delete" onclick="deleteWord(${index})">🗑️ Sil</button>
+                    </div>
+                    <div class="word-header">
+                        <div class="word-number">${words.length - index}</div>
+                        <div class="word-english">${word.english}</div>
+                        ${word.phonetic ? `<span class="word-phonetic">${word.phonetic}</span>` : ''}
+                    </div>
+                    <div class="word-translation">${word.turkish}</div>
+                    <div class="word-example">"${word.example}"</div>
+                </div>
+            `).join('');
+        }
+
+        function startQuiz() {
+            if (words.length < 4) {
+                alert('Please add at least 4 words to start the quiz!');
+                return;
+            }
+
+            isPerfectMode = false;
+            isChallengingMode = false;
+            wrongWords = [];
+            initializeQuiz();
+        }
+
+        function startPerfectQuiz() {
+            if (words.length < 4) {
+                alert('Please add at least 4 words to start the quiz!');
+                return;
+            }
+
+            isPerfectMode = true;
+            isChallengingMode = false;
+            wrongWords = [...words];
+            initializeQuiz();
+        }
+
+        // Cache for related words fetched from API
+        let cachedRelatedWords = {};
+
+        // Fetch related/similar English words using Datamuse API
+        // This API returns words that are semantically related to the input word
+        async function fetchRelatedEnglishWords(word, count = 10) {
+            try {
+                // ml = "means like" - finds words with similar meaning
+                // rel_trg = "triggers" - finds words that are triggered by/associated with the word
+                const [mlResponse, trgResponse] = await Promise.all([
+                    fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=${count}`),
+                    fetch(`https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=${count}`)
+                ]);
+
+                const mlData = await mlResponse.json();
+                const trgData = await trgResponse.json();
+
+                // Combine and get unique words
+                const allWords = [...mlData, ...trgData];
+                const uniqueWords = [];
+                const seen = new Set();
+                seen.add(word.toLowerCase()); // Exclude the original word
+
+                for (const item of allWords) {
+                    const w = item.word.toLowerCase();
+                    if (!seen.has(w) && !w.includes(' ')) { // Skip phrases
+                        seen.add(w);
+                        uniqueWords.push(w);
+                    }
+                }
+
+                return uniqueWords.slice(0, count);
+            } catch (error) {
+                console.error('Datamuse API error:', error);
+                return [];
+            }
+        }
+
+        // Translate English word to Turkish using MyMemory API
+        async function translateToTurkish(englishWord) {
+            try {
+                const response = await fetch(
+                    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishWord)}&langpair=en|tr`
+                );
+                const data = await response.json();
+                if (data.responseData && data.responseData.translatedText) {
+                    return data.responseData.translatedText.toLowerCase();
+                }
+                return englishWord;
+            } catch (error) {
+                console.error('Translation error:', error);
+                return englishWord;
+            }
+        }
+
+        // Fetch related words for a given English word and translate them to Turkish
+        async function fetchRelatedWordPairs(englishWord, count = 5) {
+            try {
+                // Check cache first
+                if (cachedRelatedWords[englishWord] && cachedRelatedWords[englishWord].length >= count) {
+                    return cachedRelatedWords[englishWord].slice(0, count);
+                }
+
+                const relatedEnglish = await fetchRelatedEnglishWords(englishWord, count + 3);
+
+                // Filter out words that are in our sets
+                const filteredWords = relatedEnglish.filter(word =>
+                    !challengingQuizWords.some(w => w.english.toLowerCase() === word.toLowerCase())
+                );
+
+                // Translate all words in parallel for speed
+                const translationPromises = filteredWords.slice(0, count + 2).map(async (word) => {
+                    const turkish = await translateToTurkish(word);
+                    return { en: word, tr: turkish };
+                });
+
+                const translatedPairs = await Promise.all(translationPromises);
+
+                // Filter out failed translations
+                const pairs = translatedPairs.filter(p =>
+                    p.tr.toLowerCase() !== p.en.toLowerCase()
+                ).slice(0, count);
+
+                // Cache the results
+                cachedRelatedWords[englishWord] = pairs;
+
+                return pairs;
+            } catch (error) {
+                console.error('Error fetching related word pairs:', error);
+                return [];
+            }
+        }
+
+        // Fallback: fetch random words if related words are not enough
+        async function fetchRandomWordPairs(count) {
+            try {
+                const response = await fetch(`https://random-word-api.herokuapp.com/word?number=${count + 3}`);
+                if (!response.ok) throw new Error('Random word API failed');
+                const englishWords = await response.json();
+
+                // Filter out words in our sets
+                const filteredWords = englishWords.filter(word =>
+                    !challengingQuizWords.some(w => w.english.toLowerCase() === word.toLowerCase())
+                );
+
+                // Translate all in parallel
+                const translationPromises = filteredWords.slice(0, count + 2).map(async (word) => {
+                    const turkish = await translateToTurkish(word);
+                    return { en: word, tr: turkish };
+                });
+
+                const translatedPairs = await Promise.all(translationPromises);
+
+                // Filter out failed translations
+                return translatedPairs.filter(p =>
+                    p.tr.toLowerCase() !== p.en.toLowerCase()
+                ).slice(0, count);
+            } catch (error) {
+                console.error('Error fetching random word pairs:', error);
+                return [];
+            }
+        }
+
+
+        async function startChallengingQuiz() {
+            // Collect all words from all saved sets
+            let allSetWords = [];
+            sets.forEach(set => {
+                if (set.words && set.words.length > 0) {
+                    allSetWords = allSetWords.concat(set.words);
+                }
+            });
+
+            // Remove duplicates based on english word
+            const uniqueWords = [];
+            const seen = new Set();
+            allSetWords.forEach(w => {
+                if (!seen.has(w.english)) {
+                    seen.add(w.english);
+                    uniqueWords.push(w);
+                }
+            });
+
+            if (uniqueWords.length < 4) {
+                alert('Tüm setlerde en az 4 kelime olmalı! Lütfen daha fazla set kaydedin.');
+                return;
+            }
+
+            isChallengingMode = true;
+            isPerfectMode = false;
+            challengingQuizWords = uniqueWords;
+            wrongWords = [];
+
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+
+            // Shuffle and take up to 20 questions
+            currentQuiz = shuffleArray([...uniqueWords]).slice(0, Math.min(20, uniqueWords.length));
+
+            document.getElementById('mainView').style.display = 'none';
+            document.getElementById('quizView').classList.add('active');
+            document.getElementById('resultsView').classList.remove('active');
+
+            // Start the timer
+            // Show loading state with progress (timer will start after loading)
+            document.getElementById('questionWord').textContent = 'Yükleniyor...';
+            document.getElementById('optionsGrid').innerHTML = '<div style="text-align:center; color:#64748b; grid-column: span 2;"><div class="spinner" style="border: 3px solid #e2e8f0; border-top: 3px solid #1e3c72; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px;"></div><div id="loadingProgress">Kelimeler hazırlanıyor... 0%</div></div>';
+            document.getElementById('timerDisplay').textContent = '--:--';
+
+            // Clear the cache for fresh related words
+            cachedRelatedWords = {};
+
+            // Pre-load all related words in parallel for faster quiz experience
+            await preloadAllRelatedWords(currentQuiz);
+
+            // Start timer AFTER words are loaded
+            startQuizTimer();
+
+            showChallengingQuestion();
+        }
+
+        // Pre-load related words for all quiz questions in parallel
+        async function preloadAllRelatedWords(quizWords) {
+            const totalWords = quizWords.length;
+            let loadedCount = 0;
+
+            // Process in batches of 3 for better performance
+            const batchSize = 3;
+            for (let i = 0; i < quizWords.length; i += batchSize) {
+                const batch = quizWords.slice(i, i + batchSize);
+
+                // Fetch related words for batch in parallel
+                await Promise.all(batch.map(async (word) => {
+                    await fetchRelatedWordPairs(word.english, 5);
+                    loadedCount++;
+
+                    // Update progress
+                    const progress = Math.round((loadedCount / totalWords) * 100);
+                    const progressEl = document.getElementById('loadingProgress');
+                    if (progressEl) {
+                        progressEl.textContent = `Kelimeler hazırlanıyor... ${progress}%`;
+                    }
+                }));
+            }
+        }
+
+        async function showChallengingQuestion() {
+            if (currentQuestionIndex >= currentQuiz.length) {
+                showResults();
+                return;
+            }
+
+            const currentWord = currentQuiz[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / currentQuiz.length) * 100;
+
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent = `Challenging: ${currentQuestionIndex + 1} / ${currentQuiz.length}`;
+            document.getElementById('questionWord').textContent = currentWord.english;
+
+            // Generate options with AI-powered related words
+            const options = await generateChallengingOptions(currentWord);
+            displayChallengingOptions(options, currentWord);
+
+            document.getElementById('nextBtn').classList.remove('show');
+            document.getElementById('nextBtn').onclick = nextChallengingQuestion;
+        }
+
+        async function generateChallengingOptions(correctWord) {
+            const options = [{ turkish: correctWord.turkish, english: correctWord.english }];
+
+            // Get all Turkish words from our sets to exclude
+            const existingTurkish = new Set();
+            challengingQuizWords.forEach(w => existingTurkish.add(w.turkish.toLowerCase()));
+
+            // Get words from cache (already pre-loaded)
+            let relatedWords = cachedRelatedWords[correctWord.english] || [];
+
+            // If not in cache, fetch now (fallback)
+            if (relatedWords.length === 0) {
+                relatedWords = await fetchRelatedWordPairs(correctWord.english, 6);
+            }
+
+            // Filter out words that are in our sets or same as correct answer
+            const availableWords = relatedWords.filter(w =>
+                !existingTurkish.has(w.tr.toLowerCase()) &&
+                w.tr.toLowerCase() !== correctWord.turkish.toLowerCase() &&
+                w.en.toLowerCase() !== correctWord.english.toLowerCase()
+            );
+
+            // If not enough related words, use random fallback words
+            if (availableWords.length < 3) {
+                const randomWords = await fetchRandomWordPairs(5);
+                const filteredRandom = randomWords.filter(w =>
+                    !existingTurkish.has(w.tr.toLowerCase()) &&
+                    w.tr.toLowerCase() !== correctWord.turkish.toLowerCase()
+                );
+                availableWords.push(...filteredRandom);
+            }
+
+            // Shuffle and take 3 words as wrong options
+            const shuffledWords = shuffleArray(availableWords);
+            for (let i = 0; i < 3 && i < shuffledWords.length; i++) {
+                options.push({ turkish: shuffledWords[i].tr, english: shuffledWords[i].en });
+            }
+
+            return shuffleArray(options);
+        }
+
+        function displayChallengingOptions(options, correctWord) {
+            const container = document.getElementById('optionsGrid');
+            container.innerHTML = '';
+
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<div class="option-turkish">${option.turkish}</div>`;
+                btn.dataset.english = option.english || '';
+                btn.dataset.turkish = option.turkish;
+                btn.onclick = () => checkChallengingAnswer(option.turkish, correctWord.turkish, btn, options, correctWord);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkChallengingAnswer(selected, correct, element, allOptions, correctWord) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(opt => opt.onclick = null);
+
+            if (selected === correct) {
+                element.classList.add('correct');
+                correctAnswers++;
+            } else {
+                element.classList.add('wrong');
+                wrongAnswers++;
+
+                allBtns.forEach(opt => {
+                    if (opt.dataset.turkish === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            // Show English translations under all options
+            allBtns.forEach(btn => {
+                const englishText = btn.dataset.english;
+
+                const translationDiv = document.createElement('div');
+                translationDiv.style.cssText = 'font-size: 0.85em; color: #1e3c72; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-weight: 500;';
+                translationDiv.textContent = `🇬🇧 ${englishText}`;
+
+                btn.appendChild(translationDiv);
+            });
+
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextChallengingQuestion() {
+            currentQuestionIndex++;
+            showChallengingQuestion();
+        }
+
+        function initializeQuiz() {
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+
+            if (isPerfectMode) {
+                currentQuiz = shuffleArray([...wrongWords]);
+            } else {
+                currentQuiz = shuffleArray([...words]);
+            }
+
+            document.getElementById('mainView').style.display = 'none';
+            document.getElementById('quizView').classList.add('active');
+            document.getElementById('resultsView').classList.remove('active');
+
+            // Start the timer
+            startQuizTimer();
+
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= currentQuiz.length) {
+                if (isPerfectMode && wrongWords.length > 0) {
+                    currentQuestionIndex = 0;
+                    currentQuiz = shuffleArray([...wrongWords]);
+                    wrongWords = [];
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+                return;
+            }
+
+            const currentWord = currentQuiz[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / currentQuiz.length) * 100;
+
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestionIndex + 1} of ${currentQuiz.length}`;
+            document.getElementById('questionWord').textContent = currentWord.english;
+
+            const options = generateOptions(currentWord);
+            displayOptions(options, currentWord.turkish);
+
+            document.getElementById('nextBtn').classList.remove('show');
+        }
+
+        function generateOptions(correctWord) {
+            const options = [correctWord.turkish];
+            const otherWords = words.filter(w => w.english !== correctWord.english);
+
+            while (options.length < 4 && otherWords.length >= 3) {
+                const randomWord = otherWords[Math.floor(Math.random() * otherWords.length)];
+                if (!options.includes(randomWord.turkish)) {
+                    options.push(randomWord.turkish);
+                }
+            }
+
+            return shuffleArray(options);
+        }
+
+        function displayOptions(options, correctAnswer) {
+            const container = document.getElementById('optionsGrid');
+            container.innerHTML = '';
+
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, correctAnswer, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct, element) {
+            const allOptions = document.querySelectorAll('.option-btn');
+            allOptions.forEach(opt => opt.onclick = null);
+
+            if (selected === correct) {
+                element.classList.add('correct');
+                correctAnswers++;
+
+                if (isPerfectMode) {
+                    const currentWord = currentQuiz[currentQuestionIndex];
+                    wrongWords = wrongWords.filter(w => w.english !== currentWord.english);
+                }
+            } else {
+                element.classList.add('wrong');
+                wrongAnswers++;
+
+                if (isPerfectMode) {
+                    const currentWord = currentQuiz[currentQuestionIndex];
+                    if (!wrongWords.some(w => w.english === currentWord.english)) {
+                        wrongWords.push(currentWord);
+                    }
+                }
+
+                allOptions.forEach(opt => {
+                    if (opt.textContent === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResults() {
+            // Stop the timer
+            stopQuizTimer();
+
+            document.getElementById('quizView').classList.remove('active');
+            document.getElementById('resultsView').classList.add('active');
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+
+            // Display the final time
+            document.getElementById('finalTime').textContent = getFormattedTime();
+        }
+
+        function backToMain() {
+            // Stop the timer when going back
+            stopQuizTimer();
+
+            document.getElementById('mainView').style.display = 'flex';
+            document.getElementById('quizView').classList.remove('active');
+            document.getElementById('resultsView').classList.remove('active');
+        }
+
+        function restartQuiz() {
+            if (isChallengingMode) {
+                startChallengingQuiz();
+                return;
+            }
+            if (isPerfectMode) {
+                wrongWords = [...words];
+            }
+            initializeQuiz();
+        }
+
+        // Initialize
+        loadSets();
+    </script>
+</body>
+</html>
